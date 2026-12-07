@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rota do Fôlego — Apoio à APS na Qualificação do Encaminhamento</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f7fa;--card:#fff;--tx:#1b2733;--mut:#5d6b78;--bd:#d8e0e8;--pri:#0b6b8a;--inp:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1720;--card:#18232f;--tx:#e8eef4;--mut:#9aa9b7;--bd:#2c3b4a;--pri:#4cb3d4;--inp:#0f1720}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:16px 20px;border-bottom:1px solid var(--bd);background:var(--card)}
+h1{margin:0;font-size:20px;color:var(--pri)}header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;max-width:1200px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:14px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em;color:var(--pri)}
+h3{font-size:13px;margin:14px 0 6px;padding-top:8px;border-top:1px dashed var(--bd);color:var(--tx)}
+label.ck{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}
+input[type=text],input[type=number],select,textarea{width:100%;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--inp);color:var(--tx);font:inherit}
+.fr{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center;padding:3px 0}.fr small{display:block;color:var(--mut);font-size:12px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.row small{color:var(--mut)}
+.ex{margin:4px 0 4px 10px;padding-left:10px;border-left:3px solid var(--bd)}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
+.cases{display:flex;flex-wrap:wrap;gap:6px}
+.badge{border-radius:10px;padding:14px;color:#fff;font-weight:700;font-size:18px}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;margin:2px;font-size:13px;border:1px solid}
+.t-r{background:#fde2e2;color:#8a1111;border-color:#e6a0a0}.t-p{background:#fde7ef;color:#8a1040;border-color:#e6a0bc}.t-n{background:#dff3e4;color:#14612b;border-color:#9cd3ac}
+.steps{display:flex;gap:6px;margin-bottom:10px}.step{flex:1;text-align:center;padding:6px 2px;border-radius:8px;font-size:12px;border:1px solid var(--bd);color:var(--mut)}
+.step.ok{background:#dff3e4;color:#14612b;border-color:#9cd3ac}.step.stop{background:#8a1111;color:#fff;border-color:#8a1111}.step.warn{background:#fdecc8;color:#7a4a00;border-color:#e6c27a}
+.alert{border-radius:10px;padding:12px;background:#fdecc8;color:#5c3800;border:1px solid #e6c27a;margin-bottom:12px}.alert ul{margin:6px 0 0 18px;padding:0}
+.dest{border-radius:10px;padding:12px;background:#e0f1f8;color:#0a4a63;border:2px solid #4cb3d4;font-weight:600;margin-bottom:12px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:13px;margin:0;overflow-x:auto}
+.note{color:var(--mut);font-size:12px;margin-top:6px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:12px 16px 24px}
+</style></head><body>
+<header><h1>Rota do Fôlego</h1><p>Apoio à APS na Qualificação do Encaminhamento (Dispneia → Cardiologia)</p><p>Pré-validação pela equipe da APS, com os mesmos critérios aplicados pela regulação</p></header>
+<main><section id="form"></section><section id="res"></section></main>
+<footer>Protótipo de apoio à decisão clínica. Não substitui o julgamento clínico do médico assistente nem do regulador.</footer>
+<script>
+const $=i=>document.getElementById(i);
+const F={disp:['Dispneia aos esforços','1,3','0,48'],ortop:['Ortopneia','2,2','0,65'],dpn:['Dispneia paroxística noturna (DPN)','2,6','0,70'],edema:['Edema de MMII','2,3','0,64'],
+b3:['Terceira bulha (B3)','11','0,88'],jvd:['Turgência jugular','5,1','0,66'],rja:['Refluxo abdominojugular','6,4','0,79'],estert:['Estertores pulmonares','2,8','0,51'],
+fa:['Fibrilação atrial no ECG','3,8','0,79'],ecgalt:['ECG com qualquer alteração','2,2','0,64'],
+rxcong:['Congestão venosa pulmonar no RX','12','0,48'],rxedema:['Edema intersticial no RX','12','0,68'],rxcardio:['Cardiomegalia no RX','3,3','0,33'],
+hxic:['História prévia de IC','5,8','0,45'],iam:['Infarto prévio','3,1','0,69']};
+const rv=k=>`RV+ ${F[k][1]} | RV- ${F[k][2]}`;
+const tri=k=>`<div class="fr"><span>${F[k][0]}<small>${rv(k)}</small></span><select id="${k}"><option value="">Não informado</option><option value="P">Presente</option><option value="A">Ausente</option></select></div>`;
+const ST=id=>`<select id="${id}"><option value="">Status…</option><option value="R">Realizado (anexado)</option><option value="S">Solicitado (aguardando na rede)</option><option value="I">Indisponível na rede</option></select>`;
+const ck=(id,l)=>`<label class="ck"><input type="checkbox" id="${id}"> ${l}</label>`;
+const exb=(t,id,inner)=>`<div style="margin-top:6px"><b>${t}</b>${ST(id)}<div class="ex" id="${id}_f">${inner}</div></div>`;
+const CASES=[['maria','1 · Dona Maria (Prioritário — sem Eco)'],['inst','2 · Instável / IC descompensada (Urgência)'],['inc','3 · Incompleto (devolução)'],['duv','4 · Dúvida diagnóstica (Teleconsultoria)'],['baixa','5 · Baixa prob. — BNP 24 (APS)']];
+$('form').innerHTML=`<div class="card"><h2>Casos de demonstração</h2><div class="cases">${CASES.map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join('')}</div></div>
+<div class="card"><h2>Etapa 1 — Sinais de gravidade (Urgência)</h2>
+${ck('hipox','Hipoxemia (SpO₂ &lt; 92%) ou esforço respiratório importante')}${ck('subito','Dispneia de início súbito')}${ck('sca','Dor torácica sugestiva de SCA')}
+${ck('instab','Instabilidade hemodinâmica (PAS &lt; 90 mmHg, hipoperfusão ou síncope)')}${ck('icagu','Suspeita de IC aguda ou descompensada (piora recente, dispneia em repouso, estertores difusos)')}
+${ck('arr','FA/taquiarritmia com FC &gt; 110 bpm e sintomas, ou bradiarritmia sintomática')}</div>
+<div class="card"><h2>Etapa 2 — Ficha mínima e avaliação clínica</h2>
+<h3 style="border:0;margin-top:0">2.1 Sintomas</h3><input type="text" id="inicio" placeholder="Início/duração (ex.: progressiva, há 3 meses)">${['disp','ortop','dpn','edema'].map(tri).join('')}
+<h3>2.2 Exame físico</h3><div class="row"><div><small>PA (mmHg)</small><input type="text" id="pa" placeholder="130/80"></div><div><small>FC (bpm)</small><input type="number" id="fc"></div><div><small>SpO₂ (%)</small><input type="number" id="spo2"></div></div>${['b3','jvd','rja','estert'].map(tri).join('')}
+<h3>2.3 Exames na rede (não bloqueiam a vaga)</h3>
+${exb('ECG','ecgs',tri('fa')+tri('ecgalt'))}${exb('Raio-X de tórax','rxs',['rxcong','rxedema','rxcardio'].map(tri).join(''))}
+${exb('BNP / NT-proBNP (opcional)','bnps','<div class="row"><div><small>BNP (pg/mL)</small><input type="number" id="bnp"></div><div><small>NT-proBNP (pg/mL)</small><input type="number" id="nt"></div></div>')}
+<div style="margin-top:6px"><b>Ecocardiograma</b>${ST('ecos')}</div>
+<h3>2.4 Contexto clínico</h3>${tri('hxic')}${tri('iam')}<input type="text" id="comorb" placeholder="Comorbidades"><div style="height:6px"></div><input type="text" id="meds" placeholder="Medicações em uso"><div style="height:6px"></div>
+<select id="tabaco"><option value="">Tabagismo…</option><option>Não</option><option>Ex-tabagista</option><option>Tabagista</option></select>
+${ck('causa','Causa alternativa clara para a dispneia (DPOC/sibilos, anemia…)')}${ck('intern','Internação por IC no último ano')}${ck('nyha','NYHA III–IV apesar de tratamento otimizado')}${ck('grave','Disfunção sistólica grave (eco)')}
+<h3>2.5 Hipótese e pergunta clínica</h3><input type="text" id="hip" placeholder="Hipótese diagnóstica"><div style="height:6px"></div><textarea id="obj" rows="2" placeholder="Pergunta clínica / objetivo do encaminhamento"></textarea>
+${ck('duv','Dúvida persiste após teleconsultoria/matriciamento?')}${ck('faCtrl','FA controlada, sem urgência')}${ck('valv','Suspeita de valvopatia')}</div>
+<button id="limpar">Limpar formulário</button>`;
+
+const IDS=[...document.querySelectorAll('#form [id]')].filter(e=>/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName));
+const ler=()=>{const d={};IDS.forEach(e=>d[e.id]=e.type==='checkbox'?e.checked:e.value.trim());return d};
+const setForm=d=>IDS.forEach(e=>{if(e.type==='checkbox')e.checked=!!d[e.id];else e.value=d[e.id]||''});
+
+/* ===== Motor de regras isolado (substituível por chamada de API/LLM) ===== */
+function avaliar(d){
+  const n=x=>d[x]===''?null:+d[x];
+  const spo2=n('spo2'),fc=n('fc'),pas=parseInt(d.pa)||null;
+  const fx={fa:'ecgs',ecgalt:'ecgs',rxcong:'rxs',rxedema:'rxs',rxcardio:'rxs'};
+  const v=k=>(fx[k]&&d[fx[k]]!=='R')?'':d[k];
+  const sintom=['disp','ortop','dpn','edema'].some(k=>v(k)==='P');
+  const bnpR=d.bnps==='R',bnpBaixo=bnpR&&((n('bnp')!==null&&n('bnp')<35)||(n('nt')!==null&&n('nt')<125));
+  const alertas=[];
+  if(d.hipox||(spo2!==null&&spo2<92))alertas.push('Hipoxemia (SpO₂ < 92%) ou esforço respiratório importante');
+  if(d.subito)alertas.push('Dispneia de início súbito');
+  if(d.sca)alertas.push('Dor torácica sugestiva de SCA');
+  if(d.instab||(pas!==null&&pas<90))alertas.push('Instabilidade hemodinâmica (PAS < 90, hipoperfusão ou síncope)');
+  if(d.icagu)alertas.push('Suspeita de IC aguda ou descompensada');
+  if(d.arr||(v('fa')==='P'&&fc!==null&&fc>110&&sintom))alertas.push('FA/taquiarritmia com FC > 110 e sintomas, ou bradiarritmia sintomática');
+  const tags=[];
+  Object.keys(F).forEach(k=>{if(v(k)==='P')tags.push(['p',`${F[k][0]} — ${rv(k)}`]);if(v(k)==='A')tags.push(['n',`${F[k][0]}: ausente — ${rv(k)}`])});
+  if(bnpBaixo)tags.push(['n','BNP < 35 pg/mL ou NT-proBNP < 125 pg/mL (afasta IC)']);
+  const falt=[];
+  if(!d.inicio)falt.push('Sintomas: início/duração da dispneia');
+  if(!d.pa||d.fc===''||spo2===null)falt.push('Exame físico: sinais vitais completos (PA, FC, SpO₂)');
+  if(!d.comorb||!d.meds||!d.tabaco)falt.push('Contexto clínico: comorbidades, medicações em uso e tabagismo');
+  if(!d.hip||!d.obj)falt.push('Hipótese diagnóstica e pergunta clínica');
+  const S={R:'realizado',S:'solicitado (aguardando na rede)',I:'indisponível na rede','':'não informado'};
+  const T={P:'presente',A:'ausente','':'não informado'};
+  const resumo=`RESUMO DA FICHA DE ENCAMINHAMENTO — DISPNEIA
+Sintomas: ${d.inicio}. Dispneia aos esforços: ${T[d.disp]}; ortopneia: ${T[d.ortop]}; DPN: ${T[d.dpn]}; edema de MMII: ${T[d.edema]}.
+Exame físico: PA ${d.pa} mmHg; FC ${d.fc} bpm; SpO₂ ${d.spo2}%. B3: ${T[d.b3]}; turgência jugular: ${T[d.jvd]}; refluxo abdominojugular: ${T[d.rja]}; estertores: ${T[d.estert]}.
+Exames: ECG ${S[d.ecgs]}${d.ecgs==='R'?' (FA: '+T[d.fa]+'; outras alterações: '+T[d.ecgalt]+')':''}; RX de tórax ${S[d.rxs]}${d.rxs==='R'?' (congestão: '+T[d.rxcong]+'; edema intersticial: '+T[d.rxedema]+'; cardiomegalia: '+T[d.rxcardio]+')':''}; BNP/NT-proBNP ${S[d.bnps]}${bnpR?' (BNP '+(d.bnp||'—')+' pg/mL; NT-proBNP '+(d.nt||'—')+' pg/mL)':''}; ecocardiograma ${S[d.ecos]}.
+Contexto: IC prévia: ${T[d.hxic]}; infarto prévio: ${T[d.iam]}; comorbidades: ${d.comorb}; medicações: ${d.meds}; tabagismo: ${d.tabaco}.
+Hipótese: ${d.hip}.
+Pergunta clínica: ${d.obj}`;
+  let r={alertas,tags,falt,destaque:'',resumo:''};
+  if(alertas.length)return{...r,decisao:'URGÊNCIA / EMERGÊNCIA',cor:'#8b0f0f',prob:'Indeterminada',passos:['stop','','',''],
+    conduta:'Acionar imediatamente SAMU (192) / UPA / Pronto-Socorro. Interromper o fluxo ambulatorial: não enviar encaminhamento eletivo.'};
+  if(falt.length)return{...r,decisao:'FICHA INCOMPLETA — SERIA DEVOLVIDA PELA REGULAÇÃO',cor:'#c76a00',prob:'Indeterminada',passos:['ok','warn','',''],conduta:''};
+  const sinais=Object.keys(F).filter(k=>k!=='disp'&&v(k)==='P');
+  const alta=v('rxcong')==='P'||v('rxedema')==='P'||v('b3')==='P'||v('jvd')==='P'||v('rja')==='P'||(v('hxic')==='P'&&sinais.length>=3)||(v('ortop')==='P'&&v('dpn')==='P'&&(v('estert')==='P'||v('edema')==='P'))||(v('fa')==='P'&&(v('dpn')==='P'||v('ortop')==='P'));
+  const imp=bnpBaixo||(!sinais.length&&d.causa);
+  const cong=['estert','edema','rxcong','ortop','dpn'].some(k=>v(k)==='P');
+  const dest=cong?'Havendo congestão, iniciar diurético na APS sem aguardar o resultado do ecocardiograma (PCDT ICFEr, 2024).':'';
+  const disp=x=>x==='R'||x==='S';
+  const pend=(d.ecgs!=='R'||d.rxs!=='R')?'\n\nSe ECG/RX ainda estiverem pendentes, anexar assim que ficarem prontos, sem atrasar a vaga.':'';
+  let dec,cor,prob,cond;
+  if(alta){prob='Alta';
+    const cplx=d.intern||d.nyha||d.grave;
+    if(disp(d.ecos)&&disp(d.bnps)&&!cplx){dec='INVESTIGAR E INICIAR TRATAMENTO NA APS';cor='#0b6b8a';cond='Alta probabilidade de IC com ecocardiograma e BNP acessíveis na rede e sem critérios de gravidade/refratariedade: solicitar ecocardiograma (e BNP/NT-proBNP se pendente), iniciar o manejo da IC na APS e reavaliar com os resultados.'}
+    else{dec='ENCAMINHAR CARDIOLOGIA — PRIORITÁRIO';cor='#c2185b';cond='Alta probabilidade de IC. Motivo do encaminhamento prioritário: '+(cplx?'critério de maior complexidade (internação por IC no último ano, NYHA III–IV apesar de tratamento otimizado ou disfunção grave)':'ecocardiograma e/ou BNP indisponíveis na rede')+'.'+pend}
+  }else if(imp){dec='MANEJAR NA APS';cor='#1b7a3a';prob='Baixa';cond='IC improvável ('+(bnpBaixo?'BNP < 35 pg/mL ou NT-proBNP < 125 pg/mL':'ausência de sinais clínicos de IC e causa alternativa clara')+'). Manejar a causa alternativa na APS e reavaliar se surgirem sinais de congestão.'}
+  else if(d.duv||d.faCtrl||d.valv){dec='ENCAMINHAR CARDIOLOGIA — ELETIVO';cor='#b8860b';prob='Intermediária';cond='Critério eletivo ('+[d.duv&&'dúvida persiste após teleconsultoria/matriciamento',d.faCtrl&&'FA controlada sem urgência',d.valv&&'suspeita de valvopatia'].filter(Boolean).join('; ')+').'+pend}
+  else{dec='TELECONSULTORIA / MATRICIAMENTO';cor='#6a4fb3';prob='Intermediária';cond='Dúvida diagnóstica: discutir o caso com o cardiologista de referência antes de encaminhar. Se a dúvida persistir (ou houver FA controlada/valvopatia), encaminhar à Cardiologia — eletivo.'}
+  return{...r,decisao:dec,cor,prob,conduta:cond,destaque:dest,resumo:resumo+'\nClassificação: '+dec+' (probabilidade de IC: '+prob+')',passos:['ok','ok','ok','ok']};
+}
+
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function render(r){
+  const nm=['1 Gravidade','2 Ficha','3 Prob. IC','4 Conduta'];
+  let h=`<div style="position:sticky;top:8px"><div class="card"><h2>Resultado da pré-validação</h2><div class="steps">${nm.map((x,i)=>`<div class="step ${r.passos[i]||''}">${x}</div>`).join('')}</div>
+  <div class="badge" style="background:${r.cor}">${r.decisao}<div style="font-weight:400;font-size:13px;margin-top:4px">Probabilidade estimada de IC: ${r.prob}</div></div></div>`;
+  if(r.falt.length&&!r.alertas.length)h+=`<div class="alert"><b>Atenção — Seu pedido seria devolvido pela regulação por faltar:</b><ul>${r.falt.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`;
+  if(r.conduta)h+=`<div class="card"><h2>${r.alertas.length?'Conduta imediata':'Conduta Recomendada na APS'}</h2>${r.alertas.length?`<ul style="margin:0 0 8px 18px;padding:0">${r.alertas.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}<div style="white-space:pre-wrap">${esc(r.conduta)}</div></div>`;
+  if(r.destaque)h+=`<div class="dest">💊 ${esc(r.destaque)}</div>`;
+  h+=`<div class="card"><h2>Achados identificados (RV)</h2>${r.tags.map(t=>`<span class="tag t-${t[0]}">${t[0]==='p'?'▲':'▼'} ${esc(t[1])}</span>`).join('')||'<small style="color:var(--mut)">Nenhum achado informado.</small>'}
+  <div class="note">Os critérios de alta probabilidade são regras de consenso clínico inspiradas nas razões de verossimilhança, sem multiplicar RVs dependentes entre si.</div></div>`;
+  if(r.resumo)h+=`<div class="card"><h2>Resumo da Ficha de Encaminhamento (pronto para copiar no sistema/e-SUS)</h2><pre>${esc(r.resumo)}</pre><div style="margin-top:8px"><button class="p" id="cp">Copiar resumo</button></div></div>`;
+  $('res').innerHTML=h+'</div>';
+  if($('cp'))$('cp').onclick=()=>{const t=r.resumo,done=()=>{$('cp').textContent='Copiado!';setTimeout(()=>{if($('cp'))$('cp').textContent='Copiar resumo'},1500)};
+    const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()};
+    try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}};
+}
+function upd(){['ecgs','rxs','bnps'].forEach(s=>$(s+'_f').style.display=$(s).value==='R'?'':'none');render(avaliar(ler()))}
+$('form').addEventListener('input',upd);$('form').addEventListener('change',upd);
+$('limpar').onclick=()=>{setForm({});upd()};
+const base={ecgs:'R',rxs:'R'};
+const C={
+maria:{inicio:'Progressiva, há 3 meses',disp:'P',ortop:'P',dpn:'P',edema:'P',pa:'150/90',fc:'86',spo2:'94',b3:'P',jvd:'P',estert:'P',ecgs:'R',fa:'P',rxs:'R',rxcong:'P',ecos:'I',comorb:'HAS, DM2',meds:'Losartana, metformina',tabaco:'Não',hip:'Suspeita de IC de início recente (estável)',obj:'Avaliação cardiológica prioritária e otimização terapêutica; ecocardiograma indisponível na rede'},
+inst:{inicio:'Piora súbita há 6 horas, dispneia em repouso',subito:1,icagu:1,disp:'P',ortop:'P',estert:'P',pa:'100/60',fc:'125',spo2:'88',hxic:'P',comorb:'IC, HAS',meds:'Furosemida, enalapril',tabaco:'Não',hip:'IC descompensada',obj:'Avaliação de urgência'},
+inc:{inicio:'Dispneia há 2 meses',comorb:'HAS',meds:'Losartana',tabaco:'Não',ecgs:'S',rxs:'I'},
+duv:{inicio:'Dispneia aos esforços há 4 meses, leve',disp:'P',ortop:'A',dpn:'A',edema:'A',estert:'A',b3:'A',jvd:'A',pa:'128/80',fc:'78',spo2:'96',ecgs:'R',ecgalt:'P',fa:'A',rxs:'R',rxcong:'A',rxcardio:'P',bnps:'S',ecos:'S',comorb:'HAS, obesidade',meds:'Losartana',tabaco:'Não',hip:'Dispneia a esclarecer: IC vs. causa pulmonar/obesidade',obj:'Discutir necessidade de investigação cardiológica'},
+baixa:{inicio:'Dispneia aos esforços com chiado, há 6 meses',disp:'P',ortop:'A',dpn:'A',edema:'A',estert:'A',b3:'A',jvd:'A',hxic:'A',pa:'130/80',fc:'82',spo2:'96',ecgs:'S',rxs:'R',rxcong:'A',rxcardio:'A',bnps:'R',bnp:'24',ecos:'S',causa:1,comorb:'DPOC provável',meds:'Nenhuma',tabaco:'Tabagista',hip:'DPOC com sibilos',obj:'Confirmar exclusão de IC'}};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{setForm(C[b.dataset.c]);upd()});
+upd();
+</script></body></html>
